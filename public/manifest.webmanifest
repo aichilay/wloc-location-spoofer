@@ -1,0 +1,9 @@
+{
+  "name": "WLOC Location Picker",
+  "short_name": "WLOC Picker",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#0b6bcb",
+  "lang": "zh-CN"
+}

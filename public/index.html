@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#0b6bcb">
+    <meta name="description" content="A stateless, privacy-first Apple WLOC location testing picker.">
+    <title>WLOC Location Picker</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="stylesheet" href="/assets/app.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+            <path d="M12 21s6-5.17 6-11A6 6 0 0 0 6 10c0 5.83 6 11 6 11Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="12" cy="10" r="2.25" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </span>
+        <div>
+          <h1 data-i18n="title">WLOC 定位选点器</h1>
+          <p data-i18n="subtitle">坐标优先保留在本机 · Worker 无状态</p>
+        </div>
+      </div>
+      <label class="language">
+        <span class="sr-only" data-i18n="language">语言</span>
+        <select id="language" aria-label="Language">
+          <option value="zh">中文</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+    </header>
+
+    <main>
+      <section class="notice" aria-label="Privacy status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <div>
+          <strong data-i18n="localFirst">本机优先模式</strong>
+          <span data-i18n="localFirstDetail">保存、查询与清除由 Shadowrocket 本机脚本终止处理。</span>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <section class="map-card" aria-labelledby="mapHeading">
+          <div class="section-heading">
+            <div>
+              <h2 id="mapHeading" data-i18n="chooseLocation">选择位置</h2>
+            </div>
+            <button id="currentLocation" class="button secondary compact" type="button" data-i18n="currentLocation">当前位置</button>
+          </div>
+          <div id="map" class="map" role="application" aria-label="Interactive map" tabindex="0">
+            <div id="tiles" class="tiles" aria-hidden="true"></div>
+            <button id="marker" class="marker" type="button" aria-label="Selected location marker"><span></span></button>
+            <div class="zoom-controls">
+              <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
+              <button id="zoomOut" type="button" aria-label="Zoom out">−</button>
+            </div>
+            <a class="attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>
+          </div>
+          <p class="map-help" data-i18n="mapHelp">点击地图或拖动标记；地图瓦片来自 OpenStreetMap。</p>
+        </section>
+
+        <section class="control-card" aria-labelledby="detailsHeading">
+          <div class="section-heading">
+            <div>
+              <h2 id="detailsHeading" data-i18n="locationDetails">定位参数</h2>
+            </div>
+            <span class="coordinate-badge">WGS84</span>
+          </div>
+
+          <form id="coordinateForm">
+            <div class="field-grid two">
+              <label><span data-i18n="latitude">纬度</span><input id="latitude" name="latitude" type="number" min="-90" max="90" step="any" required inputmode="decimal"></label>
+              <label><span data-i18n="longitude">经度</span><input id="longitude" name="longitude" type="number" min="-180" max="180" step="any" required inputmode="decimal"></label>
+            </div>
+            <div class="field-grid three">
+              <label><span data-i18n="altitude">海拔（米）</span><input id="altitude" name="altitude" type="number" min="-12000" max="100000" step="1" required inputmode="decimal"></label>
+              <label><span data-i18n="horizontalAccuracy">水平精度（米）</span><input id="horizontalAccuracy" name="horizontalAccuracy" type="number" min="0" max="100000" step="1" required inputmode="decimal"></label>
+              <label><span data-i18n="verticalAccuracy">垂直精度（米）</span><input id="verticalAccuracy" name="verticalAccuracy" type="number" min="0" max="100000" step="1" required inputmode="decimal"></label>
+            </div>
+            <div class="inline-actions">
+              <button id="elevation" class="button secondary" type="button" data-i18n="queryElevation">查询海拔</button>
+              <span id="elevationStatus" class="muted" aria-live="polite"></span>
+            </div>
+          </form>
+
+          <div class="divider"></div>
+
+          <label class="full-field">
+            <span data-i18n="mapLink">地图链接或经纬度</span>
+            <textarea id="mapLink" rows="2" data-i18n-placeholder="mapLinkPlaceholder" placeholder="粘贴 Apple / Google / 高德 / 百度地图链接，或 31.2304, 121.4737"></textarea>
+          </label>
+          <div class="inline-actions">
+            <button id="parseLink" class="button secondary" type="button" data-i18n="parseLink">解析</button>
+            <span id="parseStatus" class="muted" aria-live="polite"></span>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="primary-actions">
+            <button id="saveDevice" class="button primary" type="button" data-i18n="saveDevice">保存到设备</button>
+            <button id="queryActive" class="button secondary" type="button" data-i18n="queryActive">查询生效位置</button>
+          </div>
+          <div class="danger-actions">
+            <button id="restoreReal" class="button warning" type="button" data-i18n="restoreReal">恢复真实定位</button>
+            <button id="clearData" class="button ghost" type="button" data-i18n="clearData">清除定位数据</button>
+          </div>
+          <div id="deviceStatus" class="result" role="status" aria-live="polite" hidden></div>
+        </section>
+      </div>
+
+      <section class="favorites-card" aria-labelledby="favoritesHeading">
+        <div class="section-heading">
+          <div>
+            <h2 id="favoritesHeading" data-i18n="favorites">收藏位置</h2>
+          </div>
+        </div>
+        <div class="favorite-add">
+          <input id="favoriteName" type="text" maxlength="60" data-i18n-placeholder="favoriteName" placeholder="名称，例如：家">
+          <button id="addFavorite" class="button secondary" type="button" data-i18n="addFavorite">添加当前坐标</button>
+        </div>
+        <div id="favoritesList" class="favorites-list"></div>
+        <p class="muted" data-i18n="favoritesPrivacy">收藏仅写入本浏览器 localStorage，不上传。</p>
+      </section>
+
+      <section class="privacy-card" aria-labelledby="privacyHeading">
+        <h2 id="privacyHeading" data-i18n="privacyHeading">网络隐私速览</h2>
+        <div class="privacy-grid">
+          <div><strong data-i18n="staysLocal">只在本机</strong><p data-i18n="staysLocalText">活动坐标、收藏、保存、查询、清除和 WLOC 响应改写。</p></div>
+          <div><strong data-i18n="leavesDevice">会离开设备</strong><p data-i18n="leavesDeviceText">地图瓦片；按下海拔查询时的目标坐标；仅短链接解析时的地图链接。</p></div>
+          <div><strong data-i18n="permissionOnClick">按需权限</strong><p data-i18n="permissionOnClickText">只有点击“当前位置”后才请求系统定位权限，结果不上传。</p></div>
+        </div>
+        <p><a href="/THIRD-PARTY-NETWORKS.md" data-i18n="fullNetworkReport">查看完整第三方网络报告</a></p>
+      </section>
+    </main>
+
+    <footer>
+      <span>WLOC Location Spoofer v1.0.0</span>
+      <nav><a href="/health">Health</a><a href="/SECURITY-AUDIT.md">Security Audit</a><a href="/modules/shadowrocket.module">Shadowrocket Module</a></nav>
+    </footer>
+
+    <script type="module" src="/assets/app.js"></script>
+  </body>
+</html>

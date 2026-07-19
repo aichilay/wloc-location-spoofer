@@ -1,0 +1,22 @@
+{
+  "name": "wloc-location-spoofer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Privacy-first, stateless self-hosted Apple WLOC location testing toolkit.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "security:audit": "node scripts/security-audit.mjs",
+    "checksums": "node scripts/generate-checksums.mjs",
+    "verify": "npm run test && npm run security:audit && npm run checksums && npm run deploy:dry",
+    "dev": "WRANGLER_SEND_METRICS=false WRANGLER_LOG_PATH=/private/tmp/wloc-wrangler.log wrangler dev",
+    "deploy:dry": "WRANGLER_SEND_METRICS=false WRANGLER_LOG_PATH=/private/tmp/wloc-wrangler.log wrangler deploy --dry-run",
+    "deploy": "WRANGLER_SEND_METRICS=false WRANGLER_LOG_PATH=/private/tmp/wloc-wrangler.log wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.112.0"
+  }
+}

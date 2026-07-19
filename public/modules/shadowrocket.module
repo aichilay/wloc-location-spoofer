@@ -1,0 +1,11 @@
+#!name=WLOC Location Spoofer v1.0.0
+#!desc=Privacy-first Apple WLOC location testing. Coordinates are stored only in Shadowrocket persistent storage.
+#!homepage=https://wloc-location-spoofer.andrew-268.workers.dev/
+#!category=Tools
+
+[Script]
+WLOC Response v1.0.0 = type=http-response,pattern=^https:\/\/gs-loc(?:-cn)?\.apple\.com\/clls\/wloc(?:\?.*)?$,requires-body=1,binary-body-mode=1,max-size=2097152,timeout=10,script-path=https://wloc-location-spoofer.andrew-268.workers.dev/scripts/v1.0.0/location-spoofer.js
+WLOC Local Settings v1.0.0 = type=http-request,pattern=^https:\/\/gs-loc(?:-cn)?\.apple\.com\/wloc-settings\/v1(?:\?.*)?$,requires-body=0,max-size=0,timeout=5,script-path=https://wloc-location-spoofer.andrew-268.workers.dev/scripts/v1.0.0/location-settings.js
+
+[MITM]
+hostname = %APPEND% gs-loc.apple.com, gs-loc-cn.apple.com
