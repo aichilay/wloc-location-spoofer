@@ -77,6 +77,7 @@ npm run deploy
 
 ## 当前部署地址
 
+- GitHub：https://github.com/aichilay/wloc-location-spoofer
 - Worker / Picker：https://wloc-location-spoofer.andrew-268.workers.dev/
 - Shadowrocket：https://wloc-location-spoofer.andrew-268.workers.dev/modules/shadowrocket.module
 - Surge：https://wloc-location-spoofer.andrew-268.workers.dev/modules/surge.sgmodule
